@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-coral-50: #fff5f3;
+  --color-coral-100: #ffe8e4;
+  --color-coral-200: #ffd0c7;
+  --color-coral-300: #ffab9c;
+  --color-coral-400: #ff7f6b;
+  --color-coral-500: #f95d46;
+  --color-coral-600: #e63f28;
+  --color-coral-700: #c1301d;
+  --color-coral-800: #a02b1d;
+  --color-coral-900: #84291e;
+  --color-plum-50: #faf5ff;
+  --color-plum-100: #f3e8ff;
+  --color-plum-200: #e9d5ff;
+  --color-plum-300: #d8b4fe;
+  --color-plum-400: #c084fc;
+  --color-plum-500: #a855f7;
+  --color-plum-600: #9333ea;
+  --color-plum-700: #7e22ce;
+  --color-plum-800: #6b21a8;
+  --color-plum-900: #581c87;
+  --color-cream-50: #fffdf8;
+  --color-cream-100: #fff8ec;
+  --color-cream-200: #fdefd8;
+  --color-cream-300: #fae2ba;
+}
+
+:root {
+  --bg: #fffdf8;
+  --surface: #ffffff;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+}
+
+.dark body {
+  background: #17111d;
+}
+
+/* ---------- Accessibility modes ---------- */
+.a11y-dyslexia body,
+.a11y-dyslexia p,
+.a11y-dyslexia li,
+.a11y-dyslexia h1,
+.a11y-dyslexia h2,
+.a11y-dyslexia h3,
+.a11y-dyslexia button,
+.a11y-dyslexia a {
+  font-family: Verdana, "Comic Sans MS", Tahoma, sans-serif !important;
+  letter-spacing: 0.04em;
+  word-spacing: 0.16em;
+  line-height: 1.9 !important;
+}
+
+.a11y-lowvision {
+  font-size: 120%;
+}
+.a11y-lowvision body {
+  font-size: 1.125rem;
+}
+.a11y-lowvision a,
+.a11y-lowvision button {
+  text-decoration-thickness: 2px;
+}
+
+/* Low-data mode: kill decorative animation & blur */
+.low-data *,
+.low-data *::before,
+.low-data *::after {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ---------- Glass + neumorphic helpers ---------- */
+.glass {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+.dark .glass {
+  background: rgba(38, 28, 48, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.neu {
+  box-shadow:
+    8px 8px 20px rgba(190, 150, 140, 0.18),
+    -8px -8px 20px rgba(255, 255, 255, 0.85);
+}
+.dark .neu {
+  box-shadow:
+    8px 8px 20px rgba(0, 0, 0, 0.45),
+    -8px -8px 20px rgba(70, 50, 90, 0.25);
+}
+
+/* ---------- Animations ---------- */
+@keyframes float-blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(24px, -18px) scale(1.06); }
+  66% { transform: translate(-16px, 14px) scale(0.96); }
+}
+.blob {
+  animation: float-blob 14s ease-in-out infinite;
+  filter: blur(60px);
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise {
+  animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rise-1 { animation-delay: 0.08s; }
+.rise-2 { animation-delay: 0.18s; }
+.rise-3 { animation-delay: 0.3s; }
+.rise-4 { animation-delay: 0.42s; }
+
+@keyframes gentle-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.85; }
+}
+.pulse-soft { animation: gentle-pulse 3.2s ease-in-out infinite; }
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+.sway { animation: sway 5s ease-in-out infinite; transform-origin: bottom center; }
+
+::selection {
+  background: var(--color-coral-200);
+  color: var(--color-plum-900);
+}
+
+/* Focus visibility for WCAG */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--color-plum-500);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
