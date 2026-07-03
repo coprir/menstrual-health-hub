@@ -66,13 +66,38 @@ export default function LearnPage() {
             {lang === "sw" ? c.labelSw : c.label}
           </button>
         ))}
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={`🔍 ${t("search")}...`}
-          className="ml-auto w-full sm:w-64 rounded-full border border-plum-200 bg-white px-4 py-2 text-sm dark:border-plum-800 dark:bg-plum-950/60 dark:text-cream-50"
-          aria-label={t("search")}
-        />
+        <div className="relative ml-auto w-full sm:w-72">
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={`${t("search")}...`}
+            className="glass w-full rounded-full px-4 py-2.5 pl-10 text-sm text-plum-900 placeholder:text-plum-400 dark:text-cream-50"
+            aria-label={t("search")}
+          />
+          <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-plum-400" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          {search && (
+            <div className="glass rise absolute z-20 mt-2 w-full overflow-hidden rounded-2xl shadow-xl">
+              {articles
+                .filter((a) => (a.title + a.titleSw + a.summary).toLowerCase().includes(search.toLowerCase()))
+                .slice(0, 4)
+                .map((a) => (
+                  <Link
+                    key={a.slug}
+                    href={`/learn/${a.slug}`}
+                    className="block cursor-pointer px-4 py-2.5 text-sm font-semibold text-plum-800 transition-colors duration-150 hover:bg-plum-100/70 dark:text-plum-200 dark:hover:bg-plum-900/60"
+                  >
+                    {a.emoji} {lang === "sw" ? a.titleSw : a.title}
+                  </Link>
+                ))}
+              {articles.filter((a) => (a.title + a.titleSw + a.summary).toLowerCase().includes(search.toLowerCase())).length === 0 && (
+                <p className="px-4 py-2.5 text-sm text-plum-500">No matches — try “pain”, “myths”, “PCOS”…</p>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Article grid */}
@@ -81,7 +106,7 @@ export default function LearnPage() {
           <Link
             key={a.slug}
             href={`/learn/${a.slug}`}
-            className="group rounded-3xl bg-white p-6 shadow-md transition hover:-translate-y-1.5 hover:shadow-xl dark:bg-plum-950/60"
+            className="group glass hover-glow cursor-pointer rounded-3xl p-6"
           >
             <div className="flex items-start justify-between">
               <span className="text-4xl transition group-hover:scale-110">{a.emoji}</span>

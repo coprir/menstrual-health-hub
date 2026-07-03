@@ -4,6 +4,9 @@ import "./globals.css";
 import { AppProvider } from "@/lib/app-context";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
+import Ambient from "@/components/ambient";
+import AiBubble from "@/components/ai-bubble";
+import BottomNav from "@/components/bottom-nav";
 
 const nunito = Nunito({ subsets: ["latin"], display: "swap" });
 
@@ -40,9 +43,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:bg-plum-700 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">
             Skip to content
           </a>
+          <Ambient />
           <Navbar />
-          <main id="main">{children}</main>
+          <main id="main" className="relative z-10">{children}</main>
           <Footer />
+          <AiBubble />
+          <BottomNav />
         </AppProvider>
       </body>
     </html>

@@ -2,209 +2,221 @@
 
 import Link from "next/link";
 import { useApp } from "@/lib/app-context";
+import CycleOrbit from "@/components/cycle-orbit";
+import Reveal from "@/components/reveal";
+import Counter from "@/components/counter";
 
 const stats = [
-  { value: "65%", label: "of women & girls in Kenya cannot always afford sanitary products (period poverty)", src: "MoH/FSG" },
-  { value: "1 in 10", label: "African girls misses school during her period", src: "UNESCO" },
-  { value: "2004", label: "Kenya became the FIRST country in the world to scrap VAT on pads", src: "Treasury" },
-  { value: "47", label: "counties this platform is built to serve — urban and rural alike", src: "MHH" },
+  { end: 65, suffix: "%", label: "of women & girls in Kenya cannot always afford sanitary products", src: "MoH/FSG" },
+  { end: 10, prefix: "1 in ", label: "African girls misses school during her period", src: "UNESCO" },
+  { end: 2004, label: "Kenya became the FIRST country to scrap VAT on pads", src: "Treasury", plain: true },
+  { end: 47, label: "counties this platform is built to serve — urban and rural alike", src: "MHH" },
 ];
 
-const pillars = [
-  { emoji: "📖", title: "Reliable knowledge", desc: "Medically-reviewed articles in English and Kiswahili, with sources on every page." },
-  { emoji: "🤝", title: "Safe community", desc: "Anonymous questions answered by verified nurses and trained moderators." },
-  { emoji: "🏫", title: "Schools & partners", desc: "Toolkits, campaign kits and dashboards for schools, NGOs and county programmes." },
-  { emoji: "📍", title: "Real support", desc: "A county-by-county directory of clinics, donation points and counselling." },
+const story = [
+  {
+    step: "01",
+    title: "It starts with knowledge",
+    body: "Medically-reviewed articles in English and Kiswahili — from a first period to endometriosis — written in plain, warm language with sources on every page.",
+    href: "/learn",
+    cta: "Enter the Education Hub",
+    grad: "from-coral-500 to-magenta-500",
+    icon: <path d="M12 5.5C10 4 7.5 3.5 4 3.5v15c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-15c-3.5 0-6 .5-8 2Zm0 0v15" />,
+  },
+  {
+    step: "02",
+    title: "No question left unasked",
+    body: "An anonymous community where verified nurses answer what's too hard to say out loud. AI moderation keeps it kind; nobody ever knows your name.",
+    href: "/community",
+    cta: "Ask anonymously",
+    grad: "from-magenta-500 to-plum-600",
+    icon: <path d="M8 12h8m-8-3.5h8M21 12a8.5 8.5 0 0 1-12.4 7.6L4 21l1.5-4.3A8.5 8.5 0 1 1 21 12Z" />,
+  },
+  {
+    step: "03",
+    title: "Support you can walk to",
+    body: "Clinics, youth centres, pad donation points and counselling across all 47 counties — filtered by what you need and what you can afford.",
+    href: "/directory",
+    cta: "Find services near you",
+    grad: "from-plum-600 to-sunset-500",
+    icon: <path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />,
+  },
+  {
+    step: "04",
+    title: "Whole schools transformed",
+    body: "Toolkits, teacher training and boy-inclusive lessons that measurably cut teasing and keep girls in class — trusted by schools, NGOs and county teams.",
+    href: "/schools",
+    cta: "Open the Schools Portal",
+    grad: "from-sunset-500 to-coral-500",
+    icon: <path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M12 8.5h.01" />,
+  },
 ];
-
-function HeroIllustration() {
-  return (
-    <svg viewBox="0 0 420 300" className="w-full max-w-md" role="img" aria-label="Illustration of Kenyan students, a health worker and a community leader standing together">
-      {/* sun */}
-      <circle cx="350" cy="55" r="30" fill="#fbbf24" opacity="0.85" className="pulse-soft" />
-      {/* ground */}
-      <ellipse cx="210" cy="272" rx="190" ry="20" fill="#a855f7" opacity="0.15" />
-      {/* student 1 */}
-      <g className="sway">
-        <circle cx="90" cy="120" r="24" fill="#8d5524" />
-        <path d="M66 120 a24 24 0 0 1 48 0 l-6 -18 a20 20 0 0 0 -36 0 z" fill="#2d1810" />
-        <rect x="68" y="146" width="44" height="70" rx="14" fill="#f95d46" />
-        <rect x="74" y="216" width="14" height="40" rx="6" fill="#1f2937" />
-        <rect x="92" y="216" width="14" height="40" rx="6" fill="#1f2937" />
-        <circle cx="82" cy="116" r="3" fill="#1f2937" />
-        <circle cx="98" cy="116" r="3" fill="#1f2937" />
-        <path d="M82 130 q8 7 16 0" stroke="#1f2937" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      </g>
-      {/* health worker */}
-      <g>
-        <circle cx="190" cy="105" r="26" fill="#6b4423" />
-        <path d="M164 105 a26 26 0 0 1 52 0 l-4 -20 a23 23 0 0 0 -44 0 z" fill="#111" />
-        <rect x="162" y="134" width="56" height="86" rx="16" fill="#ffffff" stroke="#e9d5ff" strokeWidth="2" />
-        <rect x="182" y="150" width="16" height="26" rx="3" fill="#f95d46" />
-        <rect x="176" y="158" width="28" height="9" rx="3" fill="#f95d46" />
-        <rect x="170" y="220" width="16" height="44" rx="7" fill="#374151" />
-        <rect x="194" y="220" width="16" height="44" rx="7" fill="#374151" />
-        <circle cx="181" cy="101" r="3" fill="#111" />
-        <circle cx="199" cy="101" r="3" fill="#111" />
-        <path d="M181 116 q9 8 18 0" stroke="#111" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      </g>
-      {/* student 2 with book */}
-      <g className="sway" style={{ animationDelay: "1.2s" }}>
-        <circle cx="290" cy="125" r="22" fill="#a0672d" />
-        <path d="M268 125 a22 22 0 0 1 44 0 l-5 -16 a18 18 0 0 0 -34 0 z" fill="#3d2314" />
-        <rect x="270" y="149" width="40" height="64" rx="13" fill="#9333ea" />
-        <rect x="275" y="213" width="13" height="38" rx="6" fill="#1f2937" />
-        <rect x="292" y="213" width="13" height="38" rx="6" fill="#1f2937" />
-        <rect x="262" y="172" width="26" height="18" rx="2" fill="#fff8ec" stroke="#c084fc" strokeWidth="1.5" transform="rotate(-8 275 181)" />
-        <circle cx="283" cy="121" r="3" fill="#1f2937" />
-        <circle cx="297" cy="121" r="3" fill="#1f2937" />
-        <path d="M283 134 q7 6 14 0" stroke="#1f2937" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      </g>
-      {/* community leader */}
-      <g>
-        <circle cx="370" cy="135" r="20" fill="#8d5524" />
-        <path d="M350 132 a20 20 0 0 1 40 0 l0 -10 a20 14 0 0 0 -40 0 z" fill="#f59e0b" />
-        <rect x="352" y="156" width="36" height="60" rx="12" fill="#16a34a" />
-        <rect x="356" y="216" width="12" height="36" rx="5" fill="#1f2937" />
-        <rect x="372" y="216" width="12" height="36" rx="5" fill="#1f2937" />
-        <circle cx="364" cy="132" r="2.5" fill="#1f2937" />
-        <circle cx="377" cy="132" r="2.5" fill="#1f2937" />
-        <path d="M364 143 q6 5 12 0" stroke="#1f2937" strokeWidth="2" fill="none" strokeLinecap="round" />
-      </g>
-      {/* hearts */}
-      <text x="130" y="70" fontSize="20" className="pulse-soft">💜</text>
-      <text x="240" y="55" fontSize="16" className="pulse-soft" style={{ animationDelay: "1s" }}>🌸</text>
-      <text x="30" y="100" fontSize="15" className="pulse-soft" style={{ animationDelay: "2s" }}>❤️</text>
-    </svg>
-  );
-}
 
 export default function Home() {
-  const { t } = useApp();
+  const { t, lang } = useApp();
 
   return (
     <div className="overflow-x-clip">
-      {/* HERO */}
-      <section className="relative">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="blob absolute -top-20 -left-20 h-80 w-80 rounded-full bg-coral-300/50" />
-          <div className="blob absolute top-40 right-0 h-96 w-96 rounded-full bg-plum-300/40" style={{ animationDelay: "3s" }} />
-          <div className="blob absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-cream-300/60" style={{ animationDelay: "6s" }} />
+      {/* ============ IMMERSIVE HERO ============ */}
+      <section className="relative mx-auto grid min-h-[92svh] max-w-7xl items-center gap-10 px-4 pb-16 pt-10 lg:grid-cols-2 lg:pt-0">
+        <div>
+          <p className="rise glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold text-plum-800 dark:text-plum-200">
+            <span className="inline-block h-2 w-2 rounded-full bg-magenta-500 pulse-soft" aria-hidden />
+            {lang === "sw" ? "Imejengwa kwa ajili ya Kenya" : "A living digital support space, built for Kenya"}
+          </p>
+
+          <h1 className="rise rise-1 mt-6 text-4xl font-extrabold leading-[1.08] sm:text-5xl xl:text-6xl">
+            <span className="text-plum-950 dark:text-cream-50">
+              {lang === "sw" ? "Kuwezesha kila mzunguko kwa " : "Empowering every cycle through "}
+            </span>
+            <span className="text-aurora">
+              {lang === "sw" ? "maarifa, msaada na heshima." : "knowledge, support & dignity."}
+            </span>
+          </h1>
+
+          <p className="rise rise-2 mt-6 max-w-xl text-lg leading-relaxed text-plum-800 dark:text-plum-200">
+            {t("heroSub")}
+          </p>
+
+          <div className="rise rise-3 mt-8 grid gap-3 sm:grid-cols-2">
+            <Link href="/learn" className="pulse-glow cursor-pointer rounded-2xl bg-gradient-to-r from-plum-600 to-magenta-600 px-5 py-4 text-center font-bold text-white transition-transform duration-200 hover:scale-[1.03]">
+              {t("ctaLearn")}
+            </Link>
+            <Link href="/community" className="cursor-pointer rounded-2xl bg-gradient-to-r from-coral-500 to-sunset-500 px-5 py-4 text-center font-bold text-white shadow-lg transition-all duration-200 hover:scale-[1.03] hover:shadow-xl">
+              {t("ctaAsk")}
+            </Link>
+            <Link href="/directory" className="glass hover-glow cursor-pointer rounded-2xl px-5 py-4 text-center font-bold text-plum-900 dark:text-plum-100">
+              {t("ctaSupport")}
+            </Link>
+            <Link href="/schools" className="glass hover-glow cursor-pointer rounded-2xl px-5 py-4 text-center font-bold text-plum-900 dark:text-plum-100">
+              {t("ctaSchools")}
+            </Link>
+          </div>
         </div>
 
-        <div className="mx-auto max-w-7xl px-4 pt-14 pb-16 lg:pt-24 grid items-center gap-10 lg:grid-cols-2">
-          <div>
-            <p className="rise inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-sm font-bold text-plum-800 dark:text-plum-200">
-              🇰🇪 Built for Kenya · English · Kiswahili
-            </p>
-            <h1 className="rise rise-1 mt-5 text-4xl font-extrabold leading-tight text-plum-950 dark:text-cream-50 sm:text-5xl lg:text-6xl">
-              <span className="bg-gradient-to-r from-coral-600 via-plum-600 to-plum-800 bg-clip-text text-transparent dark:from-coral-400 dark:via-plum-300 dark:to-plum-400">
-                {t("heroTitle")}
-              </span>
-            </h1>
-            <p className="rise rise-2 mt-5 max-w-xl text-lg text-plum-800 dark:text-plum-200">{t("heroSub")}</p>
-
-            <div className="rise rise-3 mt-8 grid gap-3 sm:grid-cols-2">
-              <Link href="/learn" className="rounded-2xl bg-gradient-to-r from-plum-600 to-plum-700 px-5 py-3.5 text-center font-bold text-white shadow-lg shadow-plum-500/25 transition hover:scale-[1.02] hover:shadow-xl">
-                📖 {t("ctaLearn")}
-              </Link>
-              <Link href="/community" className="rounded-2xl bg-gradient-to-r from-coral-500 to-coral-600 px-5 py-3.5 text-center font-bold text-white shadow-lg shadow-coral-500/25 transition hover:scale-[1.02] hover:shadow-xl">
-                💬 {t("ctaAsk")}
-              </Link>
-              <Link href="/directory" className="glass rounded-2xl px-5 py-3.5 text-center font-bold text-plum-900 shadow transition hover:scale-[1.02] dark:text-plum-100">
-                📍 {t("ctaSupport")}
-              </Link>
-              <Link href="/schools" className="glass rounded-2xl px-5 py-3.5 text-center font-bold text-plum-900 shadow transition hover:scale-[1.02] dark:text-plum-100">
-                🏫 {t("ctaSchools")}
-              </Link>
-            </div>
+        <div className="rise rise-2 relative">
+          <div className="glass rounded-[3rem] p-6 shadow-2xl sm:p-10">
+            <CycleOrbit lang={lang} />
           </div>
+        </div>
 
-          <div className="rise rise-2 flex justify-center">
-            <div className="glass neu rounded-[2.5rem] p-6">
-              <HeroIllustration />
-            </div>
+        {/* scroll hint */}
+        <div className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 lg:block" aria-hidden>
+          <div className="float-y flex flex-col items-center text-plum-400">
+            <span className="text-xs font-bold">{lang === "sw" ? "Endelea chini" : "scroll"}</span>
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
           </div>
         </div>
       </section>
 
-      {/* STATS */}
-      <section className="mx-auto max-w-7xl px-4 py-12" aria-label="Kenya menstrual health statistics">
+      {/* ============ LIVE STATS ============ */}
+      <section className="mx-auto max-w-7xl px-4 py-14" aria-label="Kenya menstrual health statistics">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((s, i) => (
-            <div key={i} className={`rise rise-${i + 1} glass neu rounded-3xl p-6 text-center`}>
-              <p className="text-4xl font-extrabold text-coral-600 dark:text-coral-400">{s.value}</p>
-              <p className="mt-2 text-sm font-medium text-plum-800 dark:text-plum-200">{s.label}</p>
-              <p className="mt-2 text-xs text-plum-500 dark:text-plum-400">Source: {s.src}</p>
-            </div>
+            <Reveal key={i} delay={i * 0.1}>
+              <div className="glass hover-glow h-full rounded-3xl p-6 text-center">
+                <p className="text-4xl font-extrabold text-aurora">
+                  {s.plain ? s.end : <Counter end={s.end} prefix={s.prefix} suffix={s.suffix} />}
+                </p>
+                <p className="mt-2 text-sm font-medium text-plum-800 dark:text-plum-200">{s.label}</p>
+                <p className="mt-2 text-xs text-plum-500 dark:text-plum-400">Source: {s.src}</p>
+              </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
-      {/* PILLARS */}
-      <section className="mx-auto max-w-7xl px-4 py-12">
-        <h2 className="text-center text-3xl font-extrabold text-plum-950 dark:text-cream-50">
-          One hub. <span className="text-coral-600">Every need.</span>
-        </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-plum-700 dark:text-plum-300">
-          From a girl's first period to a county-wide school campaign — trusted information and real support, designed for low bandwidth and every device.
-        </p>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {pillars.map((p, i) => (
-            <div key={i} className="group rounded-3xl bg-white p-6 shadow-md transition hover:-translate-y-1.5 hover:shadow-xl dark:bg-plum-950/60 dark:shadow-black/30">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-coral-100 to-plum-100 text-3xl transition group-hover:scale-110 dark:from-coral-900/40 dark:to-plum-900/40">
-                {p.emoji}
-              </span>
-              <h3 className="mt-4 text-lg font-extrabold text-plum-950 dark:text-cream-50">{p.title}</h3>
-              <p className="mt-2 text-sm text-plum-700 dark:text-plum-300">{p.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* MISSION BAND */}
-      <section className="mx-auto max-w-7xl px-4 py-12">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-plum-700 via-plum-800 to-coral-700 p-10 text-white lg:p-14">
-          <div aria-hidden className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" />
-          <div aria-hidden className="absolute -bottom-20 -left-10 h-72 w-72 rounded-full bg-white/5" />
-          <h2 className="max-w-2xl text-3xl font-extrabold leading-tight lg:text-4xl">
-            No girl should miss class because of her period.
+      {/* ============ SCROLL STORYTELLING ============ */}
+      <section className="mx-auto max-w-5xl px-4 py-10">
+        <Reveal>
+          <h2 className="text-center text-3xl font-extrabold text-plum-950 dark:text-cream-50 sm:text-4xl">
+            {lang === "sw" ? "Safari ya heshima" : "One journey, "}
+            <span className="text-aurora">{lang === "sw" ? "" : "four doors in"}</span>
           </h2>
-          <p className="mt-4 max-w-2xl text-plum-100">
-            Kenya led the world in removing the pad tax and legislating free pads for schoolgirls. We carry that spirit online — ending stigma, keeping girls in school, and putting dignity within everyone's reach.
+          <p className="mx-auto mt-3 max-w-2xl text-center text-plum-700 dark:text-plum-300">
+            {lang === "sw"
+              ? "Kutoka hedhi ya kwanza hadi kampeni ya kaunti nzima."
+              : "From a girl's first period to a county-wide campaign — follow the story."}
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/get-involved" className="rounded-2xl bg-white px-6 py-3 font-bold text-plum-800 transition hover:scale-[1.03]">
-              💜 Donate pads or funds
-            </Link>
-            <Link href="/get-involved#volunteer" className="rounded-2xl border-2 border-white/70 px-6 py-3 font-bold text-white transition hover:bg-white/10">
-              🙋 Volunteer
-            </Link>
-            <Link href="/chat" className="rounded-2xl border-2 border-white/70 px-6 py-3 font-bold text-white transition hover:bg-white/10">
-              🤖 {t("chat")}
-            </Link>
-          </div>
+        </Reveal>
+
+        <div className="relative mt-12 space-y-10">
+          {/* connecting line */}
+          <div aria-hidden className="absolute left-7 top-4 bottom-4 hidden w-px bg-gradient-to-b from-coral-400 via-magenta-500 to-sunset-400 opacity-40 sm:block" />
+          {story.map((s, i) => (
+            <Reveal key={s.step} delay={0.05}>
+              <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
+                <div className={`glow-magenta z-10 grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${s.grad} text-white`}>
+                  <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    {s.icon}
+                  </svg>
+                </div>
+                <div className="glass hover-glow flex-1 rounded-3xl p-7">
+                  <p className="text-xs font-extrabold tracking-widest text-magenta-500">{s.step}</p>
+                  <h3 className="mt-1 text-2xl font-extrabold text-plum-950 dark:text-cream-50">{s.title}</h3>
+                  <p className="mt-3 leading-relaxed text-plum-700 dark:text-plum-300">{s.body}</p>
+                  <Link href={s.href} className="group mt-4 inline-flex cursor-pointer items-center gap-2 font-bold text-plum-700 transition-colors duration-200 hover:text-magenta-600 dark:text-plum-300">
+                    {s.cta}
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M5 12h14m-6-6 6 6-6 6" />
+                    </svg>
+                  </Link>
+                </div>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </section>
 
-      {/* QUICK LINKS STRIP */}
-      <section className="mx-auto max-w-7xl px-4 py-8">
+      {/* ============ MISSION BAND ============ */}
+      <section className="mx-auto max-w-7xl px-4 py-14">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-plum-700 via-magenta-700 to-coral-600 p-10 text-white lg:p-14">
+            <div aria-hidden className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 float-y-slow" />
+            <div aria-hidden className="absolute -bottom-20 -left-10 h-72 w-72 rounded-full bg-white/5 float-y" />
+            <h2 className="max-w-2xl text-3xl font-extrabold leading-tight lg:text-4xl">
+              No girl should miss class because of her period.
+            </h2>
+            <p className="mt-4 max-w-2xl text-plum-100">
+              Kenya led the world in removing the pad tax and legislating free pads for schoolgirls. We carry that spirit online — ending stigma, keeping girls in school, and putting dignity within everyone's reach.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/get-involved" className="cursor-pointer rounded-2xl bg-white px-6 py-3 font-bold text-plum-800 transition-transform duration-200 hover:scale-[1.04]">
+                Donate pads or funds
+              </Link>
+              <Link href="/get-involved#volunteer" className="cursor-pointer rounded-2xl border-2 border-white/70 px-6 py-3 font-bold text-white transition-colors duration-200 hover:bg-white/10">
+                Volunteer
+              </Link>
+              <Link href="/chat" className="cursor-pointer rounded-2xl border-2 border-white/70 px-6 py-3 font-bold text-white transition-colors duration-200 hover:bg-white/10">
+                {t("chat")}
+              </Link>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ============ QUICK DOORS ============ */}
+      <section className="mx-auto max-w-7xl px-4 pb-10 pt-2">
         <div className="grid gap-4 sm:grid-cols-3">
-          <Link href="/tracker" className="glass rounded-3xl p-6 transition hover:-translate-y-1 hover:shadow-lg">
-            <p className="text-2xl">🗓️</p>
-            <p className="mt-2 font-extrabold text-plum-950 dark:text-cream-50">Private cycle tracker</p>
-            <p className="text-sm text-plum-700 dark:text-plum-300">Stored only on your phone. Works offline.</p>
-          </Link>
-          <Link href="/emergency" className="glass rounded-3xl p-6 transition hover:-translate-y-1 hover:shadow-lg">
-            <p className="text-2xl">🆘</p>
-            <p className="mt-2 font-extrabold text-plum-950 dark:text-cream-50">Emergency guidance</p>
-            <p className="text-sm text-plum-700 dark:text-plum-300">Red flags, hotlines, and when to seek care today.</p>
-          </Link>
-          <Link href="/products" className="glass rounded-3xl p-6 transition hover:-translate-y-1 hover:shadow-lg">
-            <p className="text-2xl">🧭</p>
-            <p className="mt-2 font-extrabold text-plum-950 dark:text-cream-50">"Which product is right for me?"</p>
-            <p className="text-sm text-plum-700 dark:text-plum-300">A 1-minute quiz with honest Kenyan prices.</p>
-          </Link>
+          {[
+            { href: "/tracker", title: "Private cycle tracker", desc: "Stored only on your phone. Works offline.", icon: <path d="M8 2.5v4m8-4v4M3.5 9h17m-16-4h15a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" /> },
+            { href: "/emergency", title: "Emergency guidance", desc: "Red flags, hotlines, and when to seek care today.", icon: <path d="M12 3 2.5 20h19L12 3Zm0 7v4m0 3.2h.01" /> },
+            { href: "/products", title: "“Which product fits me?”", desc: "A 1-minute quiz with honest Kenyan prices.", icon: <path d="M9 3h6l1 4c1.8 1 3 2.9 3 5v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-6c0-2.1 1.2-4 3-5l1-4Zm-1 9h8" /> },
+          ].map((q, i) => (
+            <Reveal key={q.href} delay={i * 0.1}>
+              <Link href={q.href} className="glass hover-glow block h-full cursor-pointer rounded-3xl p-6">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-coral-100 to-lavender-100 text-plum-700 dark:from-coral-900/40 dark:to-plum-900/40 dark:text-plum-300">
+                  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    {q.icon}
+                  </svg>
+                </span>
+                <p className="mt-3 font-extrabold text-plum-950 dark:text-cream-50">{q.title}</p>
+                <p className="mt-1 text-sm text-plum-700 dark:text-plum-300">{q.desc}</p>
+              </Link>
+            </Reveal>
+          ))}
         </div>
       </section>
     </div>

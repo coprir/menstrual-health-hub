@@ -60,14 +60,15 @@ export default function DirectoryPage() {
               <button
                 key={c}
                 onClick={() => setCounty(c)}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-all duration-200 ${
                   county === c
-                    ? "bg-coral-500 text-white"
+                    ? "glow-coral scale-105 bg-coral-500 text-white"
                     : has
-                    ? "bg-plum-600/90 text-white hover:bg-plum-700"
+                    ? "bg-plum-600/90 text-white shadow-[0_0_10px_var(--glow-plum)] hover:bg-plum-700"
                     : "bg-plum-50 text-plum-400 hover:bg-plum-100 dark:bg-plum-950/80 dark:text-plum-600"
                 }`}
               >
+                {has && <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-magenta-300 pulse-soft align-middle" aria-hidden />}
                 {c}
               </button>
             );
@@ -98,7 +99,7 @@ export default function DirectoryPage() {
 
       <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((s) => (
-          <div key={s.id} className="flex flex-col rounded-3xl bg-white p-6 shadow-md transition hover:-translate-y-1 hover:shadow-xl dark:bg-plum-950/60">
+          <div key={s.id} className="glass hover-glow flex flex-col rounded-3xl p-6">
             <div className="flex items-start justify-between gap-2">
               <span className="text-3xl">{typeIcons[s.type]}</span>
               <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${s.cost === "Free" ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300" : "bg-cream-200 text-plum-700 dark:bg-plum-900/60 dark:text-plum-300"}`}>

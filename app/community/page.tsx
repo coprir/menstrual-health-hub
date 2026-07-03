@@ -91,10 +91,32 @@ export default function CommunityPage() {
         </div>
       )}
 
+      {/* Trending carousel */}
+      <h2 className="mt-8 flex items-center gap-2 text-lg font-extrabold text-plum-950 dark:text-cream-50">
+        <svg viewBox="0 0 24 24" className="h-5 w-5 text-magenta-500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M13 3s.8 2.6-.6 5C11 10.5 8 11.5 8 15a4.5 4.5 0 0 0 9 0c0-1.2-.4-2.2-1-3 0 0-.4 1.5-1.8 2 .5-1.4 1-4.2-1.2-6.5C11.6 6 13 3 13 3Z" />
+        </svg>
+        Trending now
+      </h2>
+      <div className="snap-row mt-3" role="list" aria-label="Trending questions">
+        {items.filter((q) => q.trending).map((q) => (
+          <a
+            key={q.id}
+            href={`#q-${q.id}`}
+            role="listitem"
+            className="glass hover-glow w-64 cursor-pointer rounded-3xl p-5"
+          >
+            <span className="rounded-full bg-magenta-500/15 px-3 py-1 text-xs font-extrabold text-magenta-600 dark:text-magenta-400">{q.topic}</span>
+            <p className="mt-3 line-clamp-3 text-sm font-bold text-plum-900 dark:text-plum-100">{q.title}</p>
+            <p className="mt-2 text-xs font-bold text-plum-400">▲ {q.votes} found this helpful</p>
+          </a>
+        ))}
+      </div>
+
       {/* Topic filter */}
       <div className="mt-8 flex flex-wrap gap-2">
         {["All", ...topics].map((tp) => (
-          <button key={tp} onClick={() => setTopic(tp)} className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${topic === tp ? "bg-plum-600 text-white" : "bg-white text-plum-800 shadow-sm hover:bg-plum-50 dark:bg-plum-950/60 dark:text-plum-200"}`}>
+          <button key={tp} onClick={() => setTopic(tp)} className={`cursor-pointer rounded-full px-4 py-2 text-sm font-bold transition-colors duration-200 ${topic === tp ? "glow-plum bg-plum-600 text-white" : "glass text-plum-800 hover:bg-plum-100/60 dark:text-plum-200"}`}>
             {tp}
           </button>
         ))}
@@ -103,11 +125,16 @@ export default function CommunityPage() {
       {/* Questions */}
       <div className="mt-6 space-y-5">
         {filtered.map((q) => (
-          <div key={q.id} className="rounded-3xl bg-white p-6 shadow-md dark:bg-plum-950/60">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <div key={q.id} id={`q-${q.id}`} className="glass rounded-3xl p-6 shadow-md">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+              <span className="ring-grad inline-block" aria-hidden>
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-cream-50 text-[11px] font-extrabold text-plum-700 dark:bg-plum-950 dark:text-plum-200">
+                  {q.author.slice(0, 2).toUpperCase()}
+                </span>
+              </span>
+              <span className="text-plum-500 dark:text-plum-400">{q.author}</span>
               <span className="rounded-full bg-plum-100 px-3 py-1 text-plum-700 dark:bg-plum-900/60 dark:text-plum-300">{q.topic}</span>
-              {q.trending && <span className="rounded-full bg-coral-100 px-3 py-1 text-coral-700 dark:bg-coral-900/40 dark:text-coral-300">🔥 Trending</span>}
-              <span className="text-plum-400">by {q.author}</span>
+              {q.trending && <span className="rounded-full bg-coral-100 px-3 py-1 text-coral-700 dark:bg-coral-900/40 dark:text-coral-300">Trending</span>}
             </div>
             <h2 className="mt-3 text-lg font-extrabold text-plum-950 dark:text-cream-50">{q.title}</h2>
             {q.body && <p className="mt-1.5 text-sm text-plum-700 dark:text-plum-300">{q.body}</p>}
