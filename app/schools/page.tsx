@@ -4,12 +4,12 @@ import { useState } from "react";
 import { counties } from "@/lib/data/services";
 
 const toolkits = [
-  { emoji: "🎒", title: "School Menstrual Education Toolkit", desc: "12 lesson plans (upper primary & secondary), teacher notes, and boy-inclusive stigma sessions. English + Kiswahili.", size: "PDF · 4.2 MB" },
-  { emoji: "📢", title: "Awareness Campaign Kit", desc: "Posters, assembly scripts, social media templates and a Menstrual Hygiene Day (May 28) event plan.", size: "ZIP · 8.9 MB" },
-  { emoji: "🧑‍🏫", title: "Matron & Teacher Training Pack", desc: "Training slides for school matrons: first-period support, product handling, disposal, and privacy standards.", size: "PDF · 3.1 MB" },
-  { emoji: "🖼️", title: "Printable Poster Set", desc: "10 low-ink A3/A4 posters: cycle basics, myth-busting, product hygiene, red flags. Designed for cheap printing.", size: "PDF · 2.4 MB" },
-  { emoji: "📋", title: "MHM Facility Checklist", desc: "Audit your school against Kenya MoH MHM Policy standards: water, privacy, disposal, emergency pad supply.", size: "PDF · 800 KB" },
-  { emoji: "🧵", title: "Reusable Pad Sewing Guide", desc: "Patterns and step-by-step instructions for school clubs and women's groups to make quality reusable pads.", size: "PDF · 5.6 MB" },
+  { emoji: "🎒", title: "School Menstrual Education Toolkit", desc: "12 lesson plans (upper primary & secondary), teacher notes, and boy-inclusive stigma sessions. English + Kiswahili key terms.", size: "PDF · 5 KB", file: "school-menstrual-education-toolkit.pdf" },
+  { emoji: "📢", title: "Awareness Campaign Kit", desc: "Assembly scripts, social media templates, radio talking points and a Menstrual Hygiene Day (May 28) event plan.", size: "PDF · 5 KB", file: "awareness-campaign-kit.pdf" },
+  { emoji: "🧑‍🏫", title: "Matron & Teacher Training Pack", desc: "Half-day training for school matrons: first-period support, product handling, disposal, and privacy standards.", size: "PDF · 4 KB", file: "matron-teacher-training-pack.pdf" },
+  { emoji: "🖼️", title: "Printable Poster Set", desc: "10 low-ink A4 posters: cycle basics, myth-busting, product hygiene, red flags. Designed for cheap printing.", size: "PDF · 4 KB", file: "poster-set.pdf" },
+  { emoji: "📋", title: "MHM Facility Checklist", desc: "Audit your school against Kenya MoH MHM Policy standards: water, privacy, disposal, emergency pad supply.", size: "PDF · 3 KB", file: "mhm-facility-checklist.pdf" },
+  { emoji: "🧵", title: "Reusable Pad Sewing Guide", desc: "Patterns and step-by-step instructions for school clubs and women's groups to make quality reusable pads.", size: "PDF · 4 KB", file: "reusable-pad-sewing-guide.pdf" },
 ];
 
 const impact = [
@@ -29,8 +29,6 @@ const inspirations = [
 export default function SchoolsPage() {
   const [tab, setTab] = useState<"toolkits" | "events" | "impact" | "partner">("toolkits");
   const [msg, setMsg] = useState("");
-
-  const demoDownload = (title: string) => setMsg(`✅ "${title}" download started (demo). In production this serves the real file from CDN.`);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
@@ -59,7 +57,13 @@ export default function SchoolsPage() {
                 <p className="mt-2 flex-1 text-sm text-plum-700 dark:text-plum-300">{tk.desc}</p>
                 <div className="mt-4 flex items-center justify-between">
                   <span className="text-xs font-bold text-plum-400">{tk.size}</span>
-                  <button onClick={() => demoDownload(tk.title)} className="rounded-xl bg-coral-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-coral-600">⬇ Download</button>
+                  <a
+                    href={`/toolkits/${tk.file}`}
+                    download
+                    className="cursor-pointer rounded-xl bg-coral-500 px-4 py-2 text-sm font-bold text-white transition-colors duration-200 hover:bg-coral-600"
+                  >
+                    ⬇ Download
+                  </a>
                 </div>
               </div>
             ))}

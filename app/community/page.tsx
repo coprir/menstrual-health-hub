@@ -8,6 +8,7 @@ const roleBadge = {
   nurse: { label: "Verified Nurse", cls: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300", icon: "🩺" },
   moderator: { label: "Moderator", cls: "bg-plum-100 text-plum-800 dark:bg-plum-900/60 dark:text-plum-300", icon: "🛡️" },
   community: { label: "Community", cls: "bg-cream-200 text-plum-800 dark:bg-plum-900/40 dark:text-plum-300", icon: "💬" },
+  ai: { label: "Dada AI · pending nurse review", cls: "bg-gradient-to-r from-coral-100 to-plum-100 text-plum-800 dark:from-coral-900/40 dark:to-plum-900/40 dark:text-plum-200", icon: "🤖" },
 };
 
 const anonNames = ["Jasiri_", "Amani_", "Zuri_", "Nia_", "Imara_", "Tumaini_"];
@@ -23,6 +24,7 @@ export default function CommunityPage() {
   const [askTopic, setAskTopic] = useState(topics[0]);
   const [notice, setNotice] = useState("");
   const [reported, setReported] = useState<Set<number>>(new Set());
+  const [answering, setAnswering] = useState<number | null>(null);
 
   const filtered = useMemo(
     () => (topic === "All" ? items : items.filter((q) => q.topic === topic)),
@@ -35,18 +37,49 @@ export default function CommunityPage() {
     setItems(items.map((q) => (q.id === id ? { ...q, votes: q.votes + 1 } : q)));
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!askTitle.trim()) return;
-    // Demo AI moderation: block obvious bullying/harmful words
+    // AI moderation gate: block obvious bullying/harmful words client-side first
     const blocked = ["stupid", "ugly", "hate you", "kill"];
     if (blocked.some((w) => (askTitle + askBody).toLowerCase().includes(w))) {
       setNotice("⚠️ Our AI moderator flagged this post as potentially harmful. Please rephrase kindly — this is a safe space.");
       return;
     }
     const name = anonNames[Math.floor(Math.random() * anonNames.length)] + Math.floor(100 + Math.random() * 900);
-    setItems([{ id: Date.now(), author: name, topic: askTopic, title: askTitle.trim(), body: askBody.trim(), votes: 0, answers: [] }, ...items]);
+    const id = Date.now();
+    const title = askTitle.trim();
+    const body = askBody.trim();
+    setItems((prev) => [{ id, author: name, topic: askTopic, title, body, votes: 0, answers: [] }, ...prev]);
     setAskTitle(""); setAskBody(""); setShowAsk(false);
-    setNotice(`✅ Posted anonymously as ${name}. A verified professional typically responds within 24 hours (demo).`);
+    setAnswering(id);
+    setNotice(`✅ Posted anonymously as ${name}. Dada AI is answering now — a verified nurse reviews AI answers within 24h.`);
+    try {
+      const res = await fetch("/api/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: body ? `${title}\n${body}` : title, topic: askTopic }),
+      });
+      const data = await res.json();
+      if (data.answer) {
+        setItems((prev) =>
+          prev.map((q) =>
+            q.id === id
+              ? { ...q, answers: [{ author: "Dada AI", role: "ai" as const, body: data.answer, votes: 0 }] }
+              : q
+          )
+        );
+      }
+    } catch {
+      setItems((prev) =>
+        prev.map((q) =>
+          q.id === id
+            ? { ...q, answers: [{ author: "Dada AI", role: "ai" as const, body: "I couldn't reach the answer service just now — please check your connection and ask again, or browse the Learn library while you wait. A nurse will still see your question.", votes: 0 }] }
+            : q
+        )
+      );
+    } finally {
+      setAnswering(null);
+    }
   };
 
   return (
@@ -155,6 +188,13 @@ export default function CommunityPage() {
               </button>
             </div>
 
+            {answering === q.id && (
+              <div className="mt-4 border-t border-plum-100 pt-4 dark:border-plum-900">
+                <p className="pulse-soft rounded-2xl bg-cream-50 p-4 text-sm font-semibold text-plum-600 dark:bg-plum-900/30 dark:text-plum-300">
+                  🤖 Dada AI is thinking about your question…
+                </p>
+              </div>
+            )}
             {q.answers.length > 0 && (
               <div className="mt-4 space-y-3 border-t border-plum-100 pt-4 dark:border-plum-900">
                 {q.answers.map((a, i) => {

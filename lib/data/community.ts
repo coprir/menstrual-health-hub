@@ -1,6 +1,6 @@
 export interface Answer {
   author: string;
-  role: "nurse" | "moderator" | "community";
+  role: "nurse" | "moderator" | "community" | "ai";
   body: string;
   votes: number;
 }
