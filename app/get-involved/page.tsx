@@ -1,6 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+
+type PayState =
+  | { step: "idle" }
+  | { step: "sending" }
+  | { step: "prompt"; mode: string; note: string }
+  | { step: "success"; receipt?: string; mode: string }
+  | { step: "failed"; reason: string };
 
 const stories = [
   {
@@ -30,6 +37,58 @@ const impact = [
 export default function GetInvolvedPage() {
   const [msg, setMsg] = useState("");
   const [amount, setAmount] = useState<number | null>(1400);
+  const [customAmount, setCustomAmount] = useState("");
+  const [phone, setPhone] = useState("");
+  const [pay, setPay] = useState<PayState>({ step: "idle" });
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const effectiveAmount = customAmount ? Number(customAmount) : amount || 0;
+
+  const donate = async () => {
+    if (pay.step === "sending" || pay.step === "prompt") return;
+    setPay({ step: "sending" });
+    try {
+      const res = await fetch("/api/mpesa/stkpush", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, amount: effectiveAmount }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPay({ step: "failed", reason: data.error || "Something went wrong." });
+        return;
+      }
+      setPay({ step: "prompt", mode: data.mode, note: data.message });
+
+      const startedAt = Date.now();
+      pollRef.current = setInterval(async () => {
+        if (Date.now() - startedAt > 120000) {
+          if (pollRef.current) clearInterval(pollRef.current);
+          setPay({ step: "failed", reason: "The M-PESA prompt timed out. Please try again." });
+          return;
+        }
+        try {
+          const sr = await fetch("/api/mpesa/status", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ checkoutRequestId: data.checkoutRequestId }),
+          });
+          const status = await sr.json();
+          if (status.state === "success") {
+            if (pollRef.current) clearInterval(pollRef.current);
+            setPay({ step: "success", receipt: status.receipt, mode: status.mode });
+          } else if (status.state === "failed") {
+            if (pollRef.current) clearInterval(pollRef.current);
+            setPay({ step: "failed", reason: status.reason || "Payment failed." });
+          }
+        } catch {
+          // transient network error — keep polling
+        }
+      }, 3000);
+    } catch {
+      setPay({ step: "failed", reason: "Network error — check your connection and try again." });
+    }
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -60,13 +119,71 @@ export default function GetInvolvedPage() {
               );
             })}
           </div>
-          <button
-            onClick={() => setMsg(`✅ Thank you! (Demo) In production this opens M-PESA STK push or card checkout for KES ${amount?.toLocaleString()} with an instant SMS receipt and quarterly impact report.`)}
-            className="mt-6 w-full rounded-2xl bg-white py-3.5 font-extrabold text-plum-800 transition hover:scale-[1.01]"
-          >
-            Donate KES {amount?.toLocaleString()} via M-PESA
-          </button>
-          <p className="mt-3 text-xs text-coral-100">Also accepted: product donations (sealed) at collection points — see the Directory.</p>
+          <div className="mt-5 space-y-3">
+            <input
+              inputMode="numeric"
+              value={customAmount}
+              onChange={(e) => setCustomAmount(e.target.value.replace(/\D/g, ""))}
+              placeholder="Or enter another amount (KES)"
+              aria-label="Custom amount in Kenyan shillings"
+              className="w-full rounded-2xl border-0 bg-white/95 px-4 py-3 text-plum-900 placeholder:text-plum-400"
+            />
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="M-PESA phone number, e.g. 0712 345 678"
+              aria-label="M-PESA phone number"
+              className="w-full rounded-2xl border-0 bg-white/95 px-4 py-3 text-plum-900 placeholder:text-plum-400"
+            />
+            <button
+              onClick={donate}
+              disabled={pay.step === "sending" || pay.step === "prompt" || !phone || effectiveAmount < 1}
+              className="w-full cursor-pointer rounded-2xl bg-white py-3.5 font-extrabold text-plum-800 transition-transform duration-200 hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {pay.step === "sending"
+                ? "Sending M-PESA request…"
+                : pay.step === "prompt"
+                ? "Waiting for your PIN…"
+                : `Donate KES ${effectiveAmount.toLocaleString()} via M-PESA`}
+            </button>
+          </div>
+
+          {pay.step === "prompt" && (
+            <div className="mt-4 rounded-2xl bg-white/15 p-4 text-sm">
+              <p className="flex items-center gap-2 font-bold">
+                <span className="pulse-soft inline-block h-2.5 w-2.5 rounded-full bg-green-300" aria-hidden />
+                {pay.mode === "live" ? "STK push sent — check your phone" : "Simulation running"}
+              </p>
+              <p className="mt-1 text-coral-100">{pay.note}</p>
+            </div>
+          )}
+          {pay.step === "success" && (
+            <div className="mt-4 rounded-2xl bg-green-500/25 p-4 text-sm">
+              <p className="font-extrabold">✅ Asante sana! Donation received.</p>
+              <p className="mt-1 text-green-50">
+                {pay.receipt && <>Receipt: <strong>{pay.receipt}</strong>. </>}
+                {pay.mode === "simulation"
+                  ? "This was a simulated transaction — no money moved. Live payments switch on when Daraja credentials are configured."
+                  : "An M-PESA confirmation SMS is on its way to your phone."}
+              </p>
+              <button onClick={() => setPay({ step: "idle" })} className="mt-2 cursor-pointer text-xs font-bold underline">
+                Make another donation
+              </button>
+            </div>
+          )}
+          {pay.step === "failed" && (
+            <div className="mt-4 rounded-2xl bg-white/20 p-4 text-sm">
+              <p className="font-extrabold">Payment not completed</p>
+              <p className="mt-1 text-coral-100">{pay.reason}</p>
+              <button onClick={() => setPay({ step: "idle" })} className="mt-2 cursor-pointer text-xs font-bold underline">
+                Try again
+              </button>
+            </div>
+          )}
+          <p className="mt-3 text-xs text-coral-100">
+            Secured by Safaricom M-PESA (Lipa na M-PESA). Also accepted: sealed product donations at collection points — see the Directory.
+          </p>
         </div>
 
         {/* Volunteer + scholarship */}

@@ -71,7 +71,8 @@ export default function TrackerPage() {
   const [data, setData] = useState<TrackerData | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [form, setForm] = useState({ lastStart: "", cycleLen: 28, periodLen: 5 });
-  const [smsOptIn, setSmsOptIn] = useState(false);
+  const [smsPhone, setSmsPhone] = useState("");
+  const [smsState, setSmsState] = useState<{ busy: boolean; msg: string; ok: boolean }>({ busy: false, msg: "", ok: false });
 
   useEffect(() => {
     try {
@@ -139,11 +140,54 @@ export default function TrackerPage() {
               </div>
               <div className="glass neu rounded-3xl p-6">
                 <p className="text-sm font-bold uppercase tracking-wide text-plum-500 dark:text-plum-400">📲 SMS reminders</p>
-                <label className="mt-2 flex items-start gap-2 text-sm font-semibold text-plum-800 dark:text-plum-200">
-                  <input type="checkbox" checked={smsOptIn} onChange={(e) => setSmsOptIn(e.target.checked)} className="mt-1" />
-                  Remind me 2 days before (for users without smartphones — demo of the SMS service)
-                </label>
-                {smsOptIn && <p className="mt-2 text-xs text-green-700 dark:text-green-400">✅ In production, a private SMS like "Carry your kit this week 🌸" is sent — no health words, no names.</p>}
+                <p className="mt-1 text-xs text-plum-600 dark:text-plum-300">
+                  A discreet SMS 2 days before your expected date — no health words, no names. Reply STOP anytime.
+                </p>
+                <form
+                  className="mt-3 flex gap-2"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (smsState.busy || !prediction) return;
+                    setSmsState({ busy: true, msg: "", ok: false });
+                    try {
+                      const res = await fetch("/api/sms/subscribe", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          phone: smsPhone,
+                          nextDate: prediction.next.toISOString().slice(0, 10),
+                          cycleLen: data.cycleLen,
+                          lang: "en",
+                        }),
+                      });
+                      const resp = await res.json();
+                      setSmsState({ busy: false, ok: res.ok && (resp.sent || resp.mode === "simulation"), msg: resp.message || resp.error || "Something went wrong." });
+                    } catch {
+                      setSmsState({ busy: false, ok: false, msg: "Network error — try again." });
+                    }
+                  }}
+                >
+                  <input
+                    type="tel"
+                    value={smsPhone}
+                    onChange={(e) => setSmsPhone(e.target.value)}
+                    placeholder="07XX XXX XXX"
+                    aria-label="Phone number for SMS reminders"
+                    className="min-w-0 flex-1 rounded-xl border border-plum-200 px-3 py-2 text-sm dark:border-plum-800 dark:bg-plum-900/50 dark:text-cream-50"
+                  />
+                  <button
+                    type="submit"
+                    disabled={smsState.busy || !smsPhone}
+                    className="cursor-pointer rounded-xl bg-plum-600 px-4 py-2 text-sm font-bold text-white transition-colors duration-200 hover:bg-plum-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {smsState.busy ? "…" : "Remind me"}
+                  </button>
+                </form>
+                {smsState.msg && (
+                  <p className={`mt-2 text-xs font-semibold ${smsState.ok ? "text-green-700 dark:text-green-400" : "text-coral-700 dark:text-coral-400"}`}>
+                    {smsState.ok ? "✅ " : "⚠️ "}{smsState.msg}
+                  </p>
+                )}
               </div>
             </div>
           )}
